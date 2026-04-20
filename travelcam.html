@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelCam — Rent a Camera in Korea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #0a0a0a;
+  color: #f0ede8;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─────────────────────────────────────────────────────────── */
+.cursor {
+  width: 12px; height: 12px;
+  background: #ff4d00;
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, width 0.2s, height 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,77,0,0.5);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s ease, width 0.25s, height 0.25s, border-color 0.2s;
+}
+body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; background: #ff4d00; }
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 60px; height: 60px; border-color: rgba(255,77,0,0.3); }
+
+/* ─── CSS VARIABLES ─────────────────────────────────────────────────────────── */
+:root {
+  --accent: #ff4d00;
+  --accent-warm: #ffb347;
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --surface: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --text: #f0ede8;
+  --text-muted: rgba(240,237,232,0.5);
+  --text-dim: rgba(240,237,232,0.25);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+
+/* ─── TYPOGRAPHY ────────────────────────────────────────────────────────────── */
+h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; line-height: 1.1; font-weight: 800; }
+p { line-height: 1.65; color: var(--text-muted); }
+a { color: inherit; text-decoration: none; }
+
+/* ─── LAYOUT UTILITIES ──────────────────────────────────────────────────────── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 120px 0; }
+.tag {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(255,77,0,0.3);
+  padding: 5px 14px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+
+/* ─── BUTTONS ───────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500; font-size: 15px;
+  padding: 14px 28px;
+  border-radius: 100px;
+  border: none; cursor: none;
+  transition: all 0.25s ease;
+  position: relative; overflow: hidden;
+}
+.btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.1);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+.btn:hover::after { transform: translateX(0); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,77,0,0.4); }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
+.btn-lg { padding: 18px 36px; font-size: 16px; }
+.arrow-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.arrow-btn:hover { background: var(--accent); border-color: var(--accent); transform: rotate(45deg); }
+
+/* ─── NAVIGATION ────────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 20px 0;
+  transition: all 0.3s ease;
+}
+nav.scrolled {
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 8px;
+  list-style: none;
+}
+.nav-links a {
+  padding: 8px 16px; border-radius: 100px;
+  font-size: 14px; color: var(--text-muted);
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(255,255,255,0.06); }
+.nav-cta { display: flex; align-items: center; gap: 12px; }
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: none; padding: 8px; }
+.hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; display: block; }
+
+/* ─── MOBILE MENU ────────────────────────────────────────────────────────────── */
+.mobile-menu {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: var(--bg); padding: 100px 24px 40px;
+  flex-direction: column; gap: 8px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 700;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  opacity: 0; transform: translateY(20px);
+  animation: slideUp 0.4s forwards;
+}
+.mobile-menu a:nth-child(1) { animation-delay: 0.05s; }
+.mobile-menu a:nth-child(2) { animation-delay: 0.1s; }
+.mobile-menu a:nth-child(3) { animation-delay: 0.15s; }
+.mobile-menu a:nth-child(4) { animation-delay: 0.2s; }
+.mobile-menu a:nth-child(5) { animation-delay: 0.25s; }
+@keyframes slideUp { to { opacity: 1; transform: none; } }
+
+/* ─── HERO ──────────────────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding-top: 80px;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(255,77,0,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(255,179,71,0.06) 0%, transparent 60%);
+}
+.hero-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: center;
+  position: relative; z-index: 1;
+}
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 28px;
+}
+.hero-ping {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  position: relative;
+}
+.hero-ping::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%;
+  border: 1px solid var(--accent); opacity: 0.5;
+  animation: ping 2s infinite;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+.hero-eyebrow span { font-size: 13px; color: var(--text-muted); letter-spacing: 0.05em; }
+.hero h1 {
+  font-size: clamp(44px, 5.5vw, 76px);
+  line-height: 1.0;
+  margin-bottom: 24px;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+  position: relative;
+  display: inline-block;
+}
+.hero h1 em::after {
+  content: '';
+  position: absolute; bottom: 4px; left: 0; right: 0; height: 3px;
+  background: var(--accent); border-radius: 2px;
+}
+.hero-desc {
+  font-size: 17px; line-height: 1.7;
+  max-width: 420px; margin-bottom: 36px;
+}
+.hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.hero-social-proof {
+  display: flex; align-items: center; gap: 12px; margin-top: 40px;
+}
+.hero-avatars { display: flex; }
+.hero-avatars span {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; margin-left: -8px; background: var(--surface);
+}
+.hero-avatars span:first-child { margin-left: 0; }
+.hero-social-text { font-size: 13px; color: var(--text-muted); }
+.hero-social-text strong { color: var(--text); }
+
+/* Camera visual */
+.hero-visual {
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.camera-showcase {
+  width: 100%; max-width: 480px;
+  aspect-ratio: 1;
+  position: relative;
+}
+.camera-card-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  position: relative; overflow: hidden;
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+.camera-card-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,77,0,0.5), transparent);
+}
+.camera-emoji-big {
+  font-size: 120px; text-align: center; display: block;
+  margin-bottom: 16px; filter: drop-shadow(0 20px 40px rgba(255,77,0,0.3));
+}
+.camera-card-hero-info h3 {
+  font-size: 20px; margin-bottom: 4px;
+}
+.camera-card-hero-info p { font-size: 13px; margin-bottom: 16px; }
+.camera-price-hero {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.price-tag {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: var(--accent);
+}
+.price-tag span { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+.badge-available {
+  background: rgba(0,200,100,0.15);
+  color: #00c864; border: 1px solid rgba(0,200,100,0.2);
+  border-radius: 100px; padding: 4px 12px; font-size: 12px;
+}
+.floating-badge {
+  position: absolute;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 14px;
+  font-size: 12px; white-space: nowrap;
+  backdrop-filter: blur(10px);
+  animation: float 6s ease-in-out infinite;
+}
+.floating-badge.b1 { top: -10px; right: -20px; animation-delay: -2s; }
+.floating-badge.b2 { bottom: 20px; left: -30px; animation-delay: -4s; }
+.fb-emoji { font-size: 16px; margin-right: 6px; }
+
+/* ─── HOW IT WORKS ──────────────────────────────────────────────────────────── */
+.how-it-works { background: var(--bg2); }
+.section-header { text-align: center; margin-bottom: 64px; }
+.section-header h2 { font-size: clamp(32px, 4vw, 54px); margin-bottom: 16px; }
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.step-card {
+  background: var(--bg3);
+  padding: 40px 32px;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.step-card:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.step-card:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.step-card:hover { background: var(--surface); }
+.step-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 80px; font-weight: 800;
+  color: var(--text-dim);
+  line-height: 1; margin-bottom: 24px;
+  transition: color 0.3s;
+}
+.step-card:hover .step-num { color: rgba(255,77,0,0.3); }
+.step-icon { font-size: 36px; margin-bottom: 16px; }
+.step-card h3 { font-size: 20px; margin-bottom: 10px; }
+.step-card p { font-size: 14px; }
+.step-connector {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: var(--text-dim);
+  padding-top: 80px;
+}
+
+/* ─── PAGE SYSTEM ───────────────────────────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── CAMERA GRID ───────────────────────────────────────────────────────────── */
+.cameras-page { padding-top: 100px; min-height: 100vh; }
+.cameras-header {
+  padding: 60px 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 48px;
+}
+.cameras-header h1 { font-size: clamp(36px, 4vw, 56px); margin-bottom: 12px; }
+.filter-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px;
+}
+.filter-btn {
+  padding: 8px 20px; border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  cursor: none; transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.cameras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.camera-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: all 0.3s ease; position: relative;
+}
+.camera-card:hover { transform: translateY(-6px); border-color: rgba(255,77,0,0.3); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+.camera-card-img {
+  height: 200px; background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; position: relative; overflow: hidden;
+}
+.camera-card-img::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.4));
+}
+.camera-category-badge {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(255,77,0,0.9); color: #fff;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 100px; font-weight: 500;
+  z-index: 1;
+}
+.compare-check {
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: none; transition: all 0.2s; font-size: 13px;
+}
+.compare-check.checked { background: var(--accent); border-color: var(--accent); }
+.camera-card-body { padding: 20px; }
+.camera-name { font-size: 17px; font-weight: 600; font-family: 'Syne', sans-serif; margin-bottom: 4px; }
+.camera-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.camera-rating { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.stars { color: #ffb347; letter-spacing: -1px; }
+.camera-pricing {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+.camera-price { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+.camera-price span { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.camera-insurance { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.camera-actions { display: flex; gap: 8px; margin-top: 16px; }
+.camera-actions .btn { flex: 1; justify-content: center; font-size: 13px; padding: 10px 16px; }
+
+/* ─── COMPARE BAR ───────────────────────────────────────────────────────────── */
+.compare-bar {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 24px;
+  display: flex; align-items: center; gap: 16px;
+  z-index: 100; opacity: 0; pointer-events: none;
+  transition: all 0.3s; backdrop-filter: blur(20px);
+  min-width: 360px; justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+.compare-bar.visible { opacity: 1; pointer-events: all; transform: translateX(-50%) translateY(0); }
+.compare-bar-info { font-size: 14px; }
+.compare-bar-info strong { display: block; color: var(--text); }
+.compare-bar-info span { color: var(--text-muted); font-size: 12px; }
+
+/* ─── COMPARE PAGE ──────────────────────────────────────────────────────────── */
+.compare-page { padding-top: 100px; min-height: 100vh; }
+.compare-table-wrap { overflow-x: auto; margin-top: 40px; }
+.compare-table { width: 100%; border-collapse: collapse; }
+.compare-table th, .compare-table td {
+  padding: 20px 24px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.compare-table th {
+  font-family: 'Syne', sans-serif; font-size: 14px;
+  color: var(--text-muted); font-weight: 600;
+  background: var(--bg2); white-space: nowrap;
+}
+.compare-table td { font-size: 14px; vertical-align: middle; }
+.compare-camera-header {
+  text-align: center;
+  background: var(--surface) !important;
+}
+.compare-camera-header .camera-emoji { font-size: 48px; display: block; margin-bottom: 8px; }
+.compare-camera-header h4 { font-size: 16px; font-family: 'Syne', sans-serif; }
+.compare-camera-header .price { color: var(--accent); font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+.bar-cell { padding: 6px 0; }
+.bar-fill {
+  height: 6px; border-radius: 3px;
+  background: var(--accent); opacity: 0.8;
+}
+.compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+.best-for-tag {
+  display: inline-block; padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 500;
+  background: rgba(255,77,0,0.15); color: var(--accent);
+  border: 1px solid rgba(255,77,0,0.2);
+}
+
+/* ─── BOOKING PAGE ──────────────────────────────────────────────────────────── */
+.booking-page { padding-top: 100px; min-height: 100vh; }
+.booking-grid { display: grid; grid-template-columns: 1fr 380px; gap: 40px; margin-top: 48px; align-items: start; }
+.booking-form-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 36px;
+}
+.booking-form-card h2 { font-size: 26px; margin-bottom: 32px; }
+.form-group { margin-bottom: 24px; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 10px;
+}
+.form-select, .form-input {
+  width: 100%; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px 16px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  transition: border-color 0.2s; appearance: none;
+}
+.form-select:focus, .form-input:focus {
+  outline: none; border-color: var(--accent);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.toggle-group {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px;
+}
+.toggle-info h4 { font-size: 15px; margin-bottom: 2px; }
+.toggle-info p { font-size: 12px; color: var(--text-muted); }
+.toggle {
+  width: 48px; height: 26px; background: var(--border);
+  border-radius: 100px; position: relative;
+  cursor: none; transition: background 0.2s;
+  border: none; flex-shrink: 0;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; top: 3px; left: 3px;
+  transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(22px); }
+.summary-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  position: sticky; top: 100px;
+}
+.summary-card h3 { font-size: 20px; margin-bottom: 24px; }
+.summary-camera {
+  display: flex; gap: 16px; padding: 16px;
+  background: var(--surface); border-radius: var(--radius-sm);
+  margin-bottom: 24px; align-items: center;
+}
+.summary-camera-img { font-size: 40px; }
+.summary-camera-info h4 { font-size: 15px; margin-bottom: 2px; }
+.summary-camera-info p { font-size: 12px; color: var(--text-muted); }
+.summary-line {
+  display: flex; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.summary-line:last-of-type { border-bottom: none; }
+.summary-line.total {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700;
+  padding-top: 16px; border-top: 1px solid var(--border); border-bottom: none;
+}
+.summary-line.total span:last-child { color: var(--accent); }
+.checkout-btn { width: 100%; justify-content: center; margin-top: 20px; }
+.buyout-notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: rgba(255,77,0,0.06); border: 1px solid rgba(255,77,0,0.15);
+  border-radius: var(--radius-sm); padding: 14px; margin-top: 20px;
+  font-size: 12px; color: var(--text-muted); line-height: 1.5;
+}
+.buyout-notice .icon { font-size: 16px; flex-shrink: 0; }
+
+/* ─── HOW IT WORKS PAGE ─────────────────────────────────────────────────────── */
+.hiw-page { padding-top: 100px; min-height: 100vh; }
+.hiw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 48px; }
+.hiw-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+  transition: border-color 0.3s;
+}
+.hiw-card:hover { border-color: rgba(255,77,0,0.3); }
+.hiw-icon { font-size: 40px; margin-bottom: 20px; }
+.hiw-card h3 { font-size: 20px; margin-bottom: 10px; }
+.hiw-card p { font-size: 14px; }
+.hiw-card.wide { grid-column: span 2; }
+.future-features {
+  background: var(--bg2); border-radius: var(--radius); padding: 40px;
+  margin-top: 40px;
+}
+.future-features h3 { font-size: 24px; margin-bottom: 24px; }
+.future-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.future-item {
+  padding: 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.future-item .fi-icon { font-size: 24px; margin-bottom: 10px; }
+.future-item h4 { font-size: 14px; font-family: 'Syne', sans-serif; margin-bottom: 4px; }
+.future-item p { font-size: 12px; }
+
+/* ─── TESTIMONIALS ──────────────────────────────────────────────────────────── */
+.testimonials { background: var(--bg2); }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.testi-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: border-color 0.3s;
+}
+.testi-card:hover { border-color: rgba(255,77,0,0.2); }
+.testi-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.testi-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.testi-name { font-size: 14px; font-weight: 500; }
+.testi-origin { font-size: 12px; color: var(--text-muted); }
+.testi-stars { color: #ffb347; font-size: 12px; letter-spacing: 1px; }
+.testi-text { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+/* ─── PRICING SECTION ───────────────────────────────────────────────────────── */
+.pricing { background: var(--bg); }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.pricing-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+  text-align: center; position: relative; overflow: hidden;
+  transition: all 0.3s;
+}
+.pricing-card.featured {
+  border-color: var(--accent);
+  background: linear-gradient(145deg, rgba(255,77,0,0.08), var(--surface));
+}
+.pricing-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute; top: 16px; right: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 9px; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 100px;
+  font-weight: 600;
+}
+.pricing-card:hover { transform: translateY(-4px); }
+.pricing-camera { font-size: 56px; margin-bottom: 16px; }
+.pricing-name { font-size: 20px; margin-bottom: 4px; }
+.pricing-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.pricing-amount {
+  font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800;
+  color: var(--text); line-height: 1;
+}
+.pricing-amount sup { font-size: 24px; vertical-align: super; }
+.pricing-amount sub { font-size: 16px; color: var(--text-muted); font-weight: 400; }
+.pricing-features { margin: 24px 0; text-align: left; }
+.pricing-feature {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.pricing-feature:last-child { border-bottom: none; }
+.check { color: #00c864; font-size: 14px; }
+.pricing-card .btn { width: 100%; justify-content: center; }
+
+/* ─── CTA BANNER ────────────────────────────────────────────────────────────── */
+.cta-banner {
+  background: linear-gradient(135deg, #ff4d00, #ff8c42);
+  padding: 80px 0; text-align: center; position: relative; overflow: hidden;
+}
+.cta-banner::before {
+  content: '📸';
+  position: absolute; font-size: 200px; opacity: 0.08;
+  top: -30px; right: 80px; pointer-events: none;
+}
+.cta-banner h2 { font-size: clamp(32px, 4vw, 52px); color: #fff; margin-bottom: 16px; }
+.cta-banner p { color: rgba(255,255,255,0.8); font-size: 17px; margin-bottom: 36px; }
+.cta-banner .btn-primary { background: #fff; color: var(--accent); }
+.cta-banner .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+
+/* ─── FOOTER ────────────────────────────────────────────────────────────────── */
+footer {
+  background: var(--bg2); padding: 60px 0 24px;
+  border-top: 1px solid var(--border);
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border);
+}
+.footer-brand p { font-size: 14px; margin: 12px 0 20px; max-width: 280px; }
+.footer-social { display: flex; gap: 10px; }
+.social-btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s; cursor: none;
+}
+.social-btn:hover { background: var(--accent); border-color: var(--accent); }
+.footer-col h4 { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; color: var(--text-muted); }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul li a { font-size: 14px; color: var(--text-muted); transition: color 0.2s; }
+.footer-col ul li a:hover { color: var(--text); }
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 24px; font-size: 13px; color: var(--text-dim);
+}
+.footer-bottom a { color: var(--text-muted); }
+.footer-bottom a:hover { color: var(--text); }
+
+/* ─── SCROLL REVEAL ─────────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ─── SUCCESS MODAL ─────────────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 48px; text-align: center;
+  max-width: 440px; width: 90%;
+  transform: scale(0.9); transition: transform 0.3s;
+}
+.modal-overlay.open .modal-box { transform: scale(1); }
+.modal-icon { font-size: 64px; margin-bottom: 20px; }
+.modal-box h2 { font-size: 28px; margin-bottom: 12px; }
+.modal-box p { font-size: 15px; margin-bottom: 28px; }
+.modal-box .btn { margin: 0 auto; }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-visual { display: none; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-card:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .step-card:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+  .testi-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .booking-grid { grid-template-columns: 1fr; }
+  .hiw-grid { grid-template-columns: 1fr; }
+  .hiw-card.wide { grid-column: span 1; }
+  .future-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-links, .nav-cta .btn-ghost { display: none; }
+  .hamburger { display: flex; }
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+}
+@media (max-width: 600px) {
+  .section { padding: 80px 0; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .cameras-grid { grid-template-columns: 1fr; }
+  .future-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .compare-table { font-size: 12px; }
+  .compare-table th, .compare-table td { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ═══════════════════════════════ NAV ══════════════════════════════════════ -->
+<nav id="nav">
+  <div class="container nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-dot">📷</div>
+      TravelCam
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showPage('home')" class="active" id="nav-home">Home</a></li>
+      <li><a href="#" onclick="showPage('cameras')" id="nav-cameras">Browse Cameras</a></li>
+      <li><a href="#" onclick="showPage('how')" id="nav-how">How It Works</a></li>
+      <li><a href="#" onclick="showPage('booking')" id="nav-booking">Book Now</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn btn-ghost" onclick="showPage('cameras')">Browse</button>
+      <button class="btn btn-primary" onclick="showPage('booking')">Book a Camera</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="showPage('home'); toggleMenu()">Home</a>
+  <a href="#" onclick="showPage('cameras'); toggleMenu()">Browse Cameras</a>
+  <a href="#" onclick="showPage('how'); toggleMenu()">How It Works</a>
+  <a href="#" onclick="showPage('booking'); toggleMenu()">Book Now</a>
+</div>
+
+<!-- ════════════════════════════ HOME PAGE ═══════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <div class="hero-ping"></div>
+            <span>Now available at Incheon & Busan Airport</span>
+          </div>
+          <h1>Rent a Camera for Your <em>Korean</em> Adventure.</h1>
+          <p class="hero-desc">Leave your camera at home. Pick up a premium camera at the airport, capture every moment, and return it when you're done. It's that simple.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" onclick="showPage('cameras')">📷 Book Your Camera</button>
+            <button class="btn btn-ghost btn-lg" onclick="showPage('how')">How It Works ↗</button>
+          </div>
+          <div class="hero-social-proof">
+            <div class="hero-avatars">
+              <span>🧑</span><span>👩</span><span>👨</span><span>🧑</span>
+            </div>
+            <div class="hero-social-text">
+              <strong>2,400+ happy travelers</strong>
+              have rented with TravelCam
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="camera-showcase">
+            <div class="camera-card-hero">
+              <span class="camera-emoji-big">📷</span>
+              <div class="camera-card-hero-info">
+                <h3>Sony ZV-1</h3>
+                <p>Most popular vlogging camera</p>
+                <div class="camera-price-hero">
+                  <div>
+                    <div class="price-tag">$18 <span>/ day</span></div>
+                  </div>
+                  <div class="badge-available">● Available</div>
+                </div>
+              </div>
+            </div>
+            <div class="floating-badge b1"><span class="fb-emoji">✈️</span>Airport Pickup</div>
+            <div class="floating-badge b2"><span class="fb-emoji">☁️</span>Cloud Backup Ready</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS MINI -->
+  <section class="section how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="tag">Simple Process</div>
+        <h2>Three steps to capture everything.</h2>
+        <p>From landing to liftoff, we've got your photography covered.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-num">01</div>
+          <div class="step-icon">🔍</div>
+          <h3>Choose Your Camera</h3>
+          <p>Browse our curated selection of cameras — from compact travel shooters to pro vlogging rigs. Filter by price, weight, and use case.</p>
+        </div>
+        <div class="step-card reveal" style="transition-delay:0.1s">
+          <div class="step-num">02</div>
+          <div class="step-icon">✈️</div>
+          <h3>Pick Up at the Airport</h3>
+          <p>Grab your camera at Incheon or Busan Airport, or from one of our partner stores in Seoul, Busan, and Jeju. Fully charged and ready to shoot.</p>
+        </div>
+        <div class="step-card reveal" style="transition-delay:0.2s">
+          <div class="step-num">03</div>
+          <div class="step-icon">🌟</div>
+          <h3>Capture & Return</h3>
+          <p>Shoot incredible content throughout your trip. Return at any airport or drop-off point. Or love it so much? Keep it — at a preset price.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMERA PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="tag">Our Cameras</div>
+        <h2>Every style of traveler covered.</h2>
+        <p>Compact, vlog-ready, or professional — we have the right camera for your trip.</p>
+      </div>
+      <div class="cameras-grid">
+        <!-- Sony ZV-1 -->
+        <div class="camera-card reveal">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Vlogging</span>
+            📷
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Sony ZV-1</div>
+            <div class="camera-subtitle">Compact vlogging powerhouse</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.9 (234 reviews)</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$18 <span>/ day</span></div>
+                <div class="camera-insurance">+ $5/day insurance available</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="showPage('compare')">Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Sony ZV-1', 18); showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+        <!-- Fujifilm X-S20 -->
+        <div class="camera-card reveal" style="transition-delay:0.1s">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Travel Creator</span>
+            🎥
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Fujifilm X-S20</div>
+            <div class="camera-subtitle">For the aesthetic-obsessed creator</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.8 (178 reviews)</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$25 <span>/ day</span></div>
+                <div class="camera-insurance">+ $5/day insurance available</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="showPage('compare')">Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Fujifilm X-S20', 25); showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+        <!-- Canon EOS R50 -->
+        <div class="camera-card reveal" style="transition-delay:0.2s">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Professional</span>
+            📸
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Canon EOS R50</div>
+            <div class="camera-subtitle">Entry-level mirrorless perfection</div>
+            <div class="camera-rating"><span class="stars">★★★★☆</span> 4.7 (92 reviews)</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$40 <span>/ day</span></div>
+                <div class="camera-insurance">+ $5/day insurance available</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="showPage('compare')">Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Canon EOS R50', 40); showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px">
+        <button class="btn btn-ghost btn-lg" onclick="showPage('cameras')">View All Cameras →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section testimonials">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="tag">Traveler Stories</div>
+        <h2>They captured Korea. You can too.</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card reveal">
+          <div class="testi-top">
+            <div class="testi-avatar">🧑</div>
+            <div>
+              <div class="testi-name">Marcus L.</div>
+              <div class="testi-origin">🇨🇦 Canada · Solo trip to Seoul</div>
+              <div class="testi-stars">★★★★★</div>
+            </div>
+          </div>
+          <p class="testi-text">"Picked up the Sony ZV-1 right at Incheon arrivals. My Instagram Reels from Seoul went viral — 2M views. Couldn't have done it without a proper vlog camera. Will 100% rent again."</p>
+        </div>
+        <div class="testi-card reveal" style="transition-delay:0.1s">
+          <div class="testi-top">
+            <div class="testi-avatar">👩</div>
+            <div>
+              <div class="testi-name">Sofia R.</div>
+              <div class="testi-origin">🇧🇷 Brazil · Couple trip to Busan</div>
+              <div class="testi-stars">★★★★★</div>
+            </div>
+          </div>
+          <p class="testi-text">"The Fujifilm X-S20 was PERFECT for Busan's colors and light. The film simulations are so good — every photo looks like a postcard. Drop-off at the airport was seamless!"</p>
+        </div>
+        <div class="testi-card reveal" style="transition-delay:0.2s">
+          <div class="testi-top">
+            <div class="testi-avatar">👨</div>
+            <div>
+              <div class="testi-name">James K.</div>
+              <div class="testi-origin">🇦🇺 Australia · Family trip · 2 weeks</div>
+              <div class="testi-stars">★★★★★</div>
+            </div>
+          </div>
+          <p class="testi-text">"We loved the Canon R50 so much we actually bought it at the end of our trip using the buyout option. The insurance was worth it too — one of our kids dropped it on day 3 😅"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section pricing">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="tag">Simple Pricing</div>
+        <h2>No surprises. Just great shots.</h2>
+        <p>Daily rates, optional insurance, and a buyout option if you fall in love.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card reveal">
+          <div class="pricing-camera">📷</div>
+          <h3 class="pricing-name">Sony ZV-1</h3>
+          <p class="pricing-sub">Compact vlogger</p>
+          <div class="pricing-amount"><sup>$</sup>18<sub>/day</sub></div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="check">✓</span> Airport pickup included</div>
+            <div class="pricing-feature"><span class="check">✓</span> Any drop-off point</div>
+            <div class="pricing-feature"><span class="check">✓</span> + $5/day insurance</div>
+            <div class="pricing-feature"><span class="check">✓</span> Buy-out: $420</div>
+          </div>
+          <button class="btn btn-ghost" onclick="selectCamera('Sony ZV-1', 18); showPage('booking')">Book This Camera</button>
+        </div>
+        <div class="pricing-card featured reveal" style="transition-delay:0.1s">
+          <div class="pricing-camera">🎥</div>
+          <h3 class="pricing-name">Fujifilm X-S20</h3>
+          <p class="pricing-sub">Travel creator</p>
+          <div class="pricing-amount"><sup>$</sup>25<sub>/day</sub></div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="check">✓</span> Airport pickup included</div>
+            <div class="pricing-feature"><span class="check">✓</span> Any drop-off point</div>
+            <div class="pricing-feature"><span class="check">✓</span> + $5/day insurance</div>
+            <div class="pricing-feature"><span class="check">✓</span> Buy-out: $780</div>
+          </div>
+          <button class="btn btn-primary" onclick="selectCamera('Fujifilm X-S20', 25); showPage('booking')">Book This Camera</button>
+        </div>
+        <div class="pricing-card reveal" style="transition-delay:0.2s">
+          <div class="pricing-camera">📸</div>
+          <h3 class="pricing-name">Canon EOS R50</h3>
+          <p class="pricing-sub">Entry professional</p>
+          <div class="pricing-amount"><sup>$</sup>40<sub>/day</sub></div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="check">✓</span> Airport pickup included</div>
+            <div class="pricing-feature"><span class="check">✓</span> Any drop-off point</div>
+            <div class="pricing-feature"><span class="check">✓</span> + $5/day insurance</div>
+            <div class="pricing-feature"><span class="check">✓</span> Buy-out: $980</div>
+          </div>
+          <button class="btn btn-ghost" onclick="selectCamera('Canon EOS R50', 40); showPage('booking')">Book This Camera</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <div class="cta-banner">
+    <div class="container">
+      <h2>Ready to capture Korea?</h2>
+      <p>Join 2,400+ travelers who've rented with TravelCam.</p>
+      <button class="btn btn-primary btn-lg" onclick="showPage('cameras')">📷 Browse Cameras</button>
+    </div>
+  </div>
+
+</div><!-- /home page -->
+
+
+<!-- ════════════════════════════ CAMERAS PAGE ════════════════════════════════ -->
+<div id="page-cameras" class="page">
+  <div style="padding-top:80px; min-height:100vh;">
+    <div class="container">
+      <div class="cameras-header">
+        <div class="tag">Our Inventory</div>
+        <h1>Find Your Perfect Camera.</h1>
+        <p>From compact to professional — rent the right gear for your Korean adventure.</p>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterCameras('all', this)">All Cameras</button>
+          <button class="filter-btn" onclick="filterCameras('compact', this)">Compact Travel</button>
+          <button class="filter-btn" onclick="filterCameras('vlogging', this)">Vlogging</button>
+          <button class="filter-btn" onclick="filterCameras('professional', this)">Professional</button>
+        </div>
+      </div>
+      <div class="cameras-grid" id="camerasGrid">
+
+        <!-- Sony ZV-1 -->
+        <div class="camera-card" data-category="vlogging">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Vlogging</span>
+            <div class="compare-check" id="chk-1" onclick="toggleCompare(1, 'Sony ZV-1')">☐</div>
+            📷
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Sony ZV-1</div>
+            <div class="camera-subtitle">Compact • 294g • 4K Video</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.9 · 234 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$18 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$5/day · Buy-out: $420</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(1,'Sony ZV-1')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Sony ZV-1',18);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fujifilm X-S20 -->
+        <div class="camera-card" data-category="compact">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Travel Creator</span>
+            <div class="compare-check" id="chk-2" onclick="toggleCompare(2,'Fujifilm X-S20')">☐</div>
+            🎥
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Fujifilm X-S20</div>
+            <div class="camera-subtitle">APS-C · 491g · 6.2K Video</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.8 · 178 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$25 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$5/day · Buy-out: $780</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(2,'Fujifilm X-S20')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Fujifilm X-S20',25);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canon EOS R50 -->
+        <div class="camera-card" data-category="professional">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Professional</span>
+            <div class="compare-check" id="chk-3" onclick="toggleCompare(3,'Canon EOS R50')">☐</div>
+            📸
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Canon EOS R50</div>
+            <div class="camera-subtitle">Mirrorless · 375g · 4K RAW</div>
+            <div class="camera-rating"><span class="stars">★★★★☆</span> 4.7 · 92 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$40 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$5/day · Buy-out: $980</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(3,'Canon EOS R50')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Canon EOS R50',40);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GoPro Hero 12 -->
+        <div class="camera-card" data-category="compact">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Compact Travel</span>
+            <div class="compare-check" id="chk-4" onclick="toggleCompare(4,'GoPro Hero 12')">☐</div>
+            🏄
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">GoPro Hero 12</div>
+            <div class="camera-subtitle">Action · 154g · 5.3K</div>
+            <div class="camera-rating"><span class="stars">★★★★☆</span> 4.6 · 156 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$15 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$5/day · Buy-out: $320</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(4,'GoPro Hero 12')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('GoPro Hero 12',15);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DJI Osmo Pocket 3 -->
+        <div class="camera-card" data-category="vlogging">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Vlogging</span>
+            <div class="compare-check" id="chk-5" onclick="toggleCompare(5,'DJI Osmo Pocket 3')">☐</div>
+            🎬
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">DJI Osmo Pocket 3</div>
+            <div class="camera-subtitle">Gimbal · 179g · 4K</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.9 · 201 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$22 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$5/day · Buy-out: $520</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(5,'DJI Osmo Pocket 3')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('DJI Osmo Pocket 3',22);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sony A7 IV -->
+        <div class="camera-card" data-category="professional">
+          <div class="camera-card-img">
+            <span class="camera-category-badge">Professional</span>
+            <div class="compare-check" id="chk-6" onclick="toggleCompare(6,'Sony A7 IV')">☐</div>
+            🔭
+          </div>
+          <div class="camera-card-body">
+            <div class="camera-name">Sony A7 IV</div>
+            <div class="camera-subtitle">Full-frame · 658g · 4K 60fps</div>
+            <div class="camera-rating"><span class="stars">★★★★★</span> 4.9 · 67 reviews</div>
+            <div class="camera-pricing">
+              <div>
+                <div class="camera-price">$55 <span>/ day</span></div>
+                <div class="camera-insurance">Insurance: +$8/day · Buy-out: $2,200</div>
+              </div>
+            </div>
+            <div class="camera-actions">
+              <button class="btn btn-ghost" onclick="toggleCompare(6,'Sony A7 IV')">+ Compare</button>
+              <button class="btn btn-primary" onclick="selectCamera('Sony A7 IV',55);showPage('booking')">Rent Now</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /cameras grid -->
+    </div>
+  </div>
+</div>
+
+<!-- Compare Bar -->
+<div class="compare-bar" id="compareBar">
+  <div class="compare-bar-info">
+    <strong id="compareCount">0 cameras selected</strong>
+    <span>Select up to 3 cameras to compare</span>
+  </div>
+  <button class="btn btn-primary" onclick="showPage('compare')">Compare →</button>
+</div>
+
+
+<!-- ════════════════════════════ COMPARE PAGE ════════════════════════════════ -->
+<div id="page-compare" class="page">
+  <div style="padding-top:80px; min-height:100vh;">
+    <div class="container">
+      <div class="cameras-header">
+        <div class="tag">Side by Side</div>
+        <h1>Compare Cameras.</h1>
+        <p>Find the perfect match for your travel style and budget.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:180px">Spec</th>
+              <th class="compare-camera-header">
+                <span class="camera-emoji">📷</span>
+                <h4>Sony ZV-1</h4>
+                <div class="price">$18<span style="font-size:14px;font-weight:400;color:var(--text-muted)">/day</span></div>
+              </th>
+              <th class="compare-camera-header">
+                <span class="camera-emoji">🎥</span>
+                <h4>Fujifilm X-S20</h4>
+                <div class="price">$25<span style="font-size:14px;font-weight:400;color:var(--text-muted)">/day</span></div>
+              </th>
+              <th class="compare-camera-header">
+                <span class="camera-emoji">📸</span>
+                <h4>Canon EOS R50</h4>
+                <div class="price">$40<span style="font-size:14px;font-weight:400;color:var(--text-muted)">/day</span></div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Weight</strong></td>
+              <td>294g</td><td>491g</td><td>375g</td>
+            </tr>
+            <tr>
+              <td><strong>Sensor</strong></td>
+              <td>1" CMOS</td><td>APS-C X-Trans</td><td>APS-C CMOS</td>
+            </tr>
+            <tr>
+              <td><strong>Video Quality</strong></td>
+              <td>4K 30fps</td><td>6.2K 30fps</td><td>4K RAW</td>
+            </tr>
+            <tr>
+              <td><strong>Battery Life</strong></td>
+              <td class="bar-cell"><div class="bar-fill" style="width:40%"></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">~260 shots</div></td>
+              <td class="bar-cell"><div class="bar-fill" style="width:80%"></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">~800 shots</div></td>
+              <td class="bar-cell"><div class="bar-fill" style="width:65%"></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">~670 shots</div></td>
+            </tr>
+            <tr>
+              <td><strong>Stabilization</strong></td>
+              <td>✓ OIS</td><td>✓ IBIS 7-stop</td><td>✓ Hybrid IS</td>
+            </tr>
+            <tr>
+              <td><strong>Autofocus</strong></td>
+              <td>Face/Eye AF</td><td>Subject Tracking AF</td><td>Dual Pixel CMOS AF</td>
+            </tr>
+            <tr>
+              <td><strong>Best For</strong></td>
+              <td><span class="best-for-tag">Vlog</span></td>
+              <td><span class="best-for-tag">Aesthetic Travel</span></td>
+              <td><span class="best-for-tag">Pro Shoots</span></td>
+            </tr>
+            <tr>
+              <td><strong>Insurance / day</strong></td>
+              <td>+$5</td><td>+$5</td><td>+$5</td>
+            </tr>
+            <tr>
+              <td><strong>Buy-out Price</strong></td>
+              <td style="color:var(--accent);font-weight:600">$420</td>
+              <td style="color:var(--accent);font-weight:600">$780</td>
+              <td style="color:var(--accent);font-weight:600">$980</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><button class="btn btn-primary" style="font-size:13px;padding:10px 20px" onclick="selectCamera('Sony ZV-1',18);showPage('booking')">Book →</button></td>
+              <td><button class="btn btn-primary" style="font-size:13px;padding:10px 20px" onclick="selectCamera('Fujifilm X-S20',25);showPage('booking')">Book →</button></td>
+              <td><button class="btn btn-primary" style="font-size:13px;padding:10px 20px" onclick="selectCamera('Canon EOS R50',40);showPage('booking')">Book →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════ BOOKING PAGE ════════════════════════════════ -->
+<div id="page-booking" class="page">
+  <div style="padding-top:80px; min-height:100vh;">
+    <div class="container">
+      <div class="cameras-header">
+        <div class="tag">Book Your Rental</div>
+        <h1>Almost There.</h1>
+        <p>Complete your booking in under 2 minutes.</p>
+      </div>
+      <div class="booking-grid">
+        <div class="booking-form-card">
+          <h2>Booking Details</h2>
+
+          <div class="form-group">
+            <label class="form-label">Camera</label>
+            <select class="form-select" id="bookingCamera" onchange="updateSummary()">
+              <option value="Sony ZV-1|18">Sony ZV-1 — $18/day</option>
+              <option value="Fujifilm X-S20|25">Fujifilm X-S20 — $25/day</option>
+              <option value="Canon EOS R50|40">Canon EOS R50 — $40/day</option>
+              <option value="GoPro Hero 12|15">GoPro Hero 12 — $15/day</option>
+              <option value="DJI Osmo Pocket 3|22">DJI Osmo Pocket 3 — $22/day</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-input" id="startDate" onchange="updateSummary()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Date</label>
+              <input type="date" class="form-input" id="endDate" onchange="updateSummary()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pickup Location</label>
+            <select class="form-select" id="pickupLocation">
+              <option>✈️ Incheon International Airport (ICN)</option>
+              <option>✈️ Gimhae International Airport (PUS) — Busan</option>
+              <option>🏙️ Seoul City Store — Hongdae</option>
+              <option>🏙️ Seoul City Store — Myeongdong</option>
+              <option>🏙️ Busan City Store — Haeundae</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Return Location</label>
+            <select class="form-select" id="returnLocation">
+              <option>✈️ Incheon International Airport (ICN)</option>
+              <option>✈️ Gimhae International Airport (PUS) — Busan</option>
+              <option>🏙️ Seoul City Drop-off — Hongdae</option>
+              <option>🏙️ Seoul City Drop-off — Myeongdong</option>
+              <option>🏙️ Busan Drop-off — Haeundae</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Optional Insurance</label>
+            <div class="toggle-group">
+              <div class="toggle-info">
+                <h4>Damage & Theft Protection</h4>
+                <p>Covers accidental damage. +$5/day added to your total.</p>
+              </div>
+              <button class="toggle" id="insuranceToggle" onclick="toggleInsurance()"></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" class="form-input" placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card Number</label>
+            <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry</label>
+              <input type="text" class="form-input" placeholder="MM / YY" maxlength="7">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input type="text" class="form-input" placeholder="•••" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card">
+          <h3>Booking Summary</h3>
+          <div class="summary-camera" id="summaryCamera">
+            <div class="summary-camera-img">📷</div>
+            <div class="summary-camera-info">
+              <h4 id="summaryName">Sony ZV-1</h4>
+              <p id="summaryDays">Select dates to see total</p>
+            </div>
+          </div>
+          <div class="summary-line">
+            <span>Daily Rate</span>
+            <span id="sumDaily">$18/day</span>
+          </div>
+          <div class="summary-line">
+            <span>Rental Days</span>
+            <span id="sumDays">—</span>
+          </div>
+          <div class="summary-line" id="sumInsuranceLine" style="display:none">
+            <span>Insurance</span>
+            <span id="sumInsurance">$0</span>
+          </div>
+          <div class="summary-line">
+            <span>Pickup / Return</span>
+            <span style="color:var(--accent);font-size:12px">Included</span>
+          </div>
+          <div class="summary-line total">
+            <span>Total</span>
+            <span id="sumTotal">—</span>
+          </div>
+          <button class="btn btn-primary btn-lg checkout-btn" onclick="confirmBooking()">Confirm Booking →</button>
+          <div class="buyout-notice">
+            <span class="icon">ℹ️</span>
+            <span>If the camera isn't returned, it will be automatically purchased at the buy-out price listed on the camera page. Insurance covers accidental damage only.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════ HOW IT WORKS PAGE ════════════════════════════ -->
+<div id="page-how" class="page">
+  <div class="container" style="padding-top:120px; padding-bottom:80px;">
+    <div class="cameras-header">
+      <div class="tag">The Full Picture</div>
+      <h1>How TravelCam Works.</h1>
+      <p>Everything you need to know before your trip.</p>
+    </div>
+    <div class="hiw-grid">
+      <div class="hiw-card">
+        <div class="hiw-icon">✈️</div>
+        <h3>Airport Pickup</h3>
+        <p>Our cameras are available at Incheon and Gimhae (Busan) international airports. Head to the TravelCam kiosk in the arrivals hall — right after customs. Your camera will be charged, set up, and ready to shoot. No waiting, no setup.</p>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon">🏙️</div>
+        <h3>City Pickup Stores</h3>
+        <p>Prefer to start shooting from your first day in the city? Pick up from our partner stores in Hongdae, Myeongdong (Seoul), and Haeundae (Busan). Walk-in or pre-book online. Staff are available to help you get comfortable with your camera.</p>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon">📦</div>
+        <h3>Drop-Off Anywhere</h3>
+        <p>Return your camera at any TravelCam airport kiosk or city drop-off location. Just pop it in the return box before your flight. You'll get a confirmation email and your deposit back within 24 hours.</p>
+      </div>
+      <div class="hiw-card">
+        <div class="hiw-icon">🛡️</div>
+        <h3>Optional Insurance</h3>
+        <p>Accidents happen. Add our damage protection for +$5/day and you're covered for drops, spills, and minor damage. Theft protection is also included. No deductibles, no hidden fees. Just peace of mind.</p>
+      </div>
+      <div class="hiw-card hiw-card wide">
+        <div class="hiw-icon">💳</div>
+        <h3>The Buy-Out Option</h3>
+        <p>Fallen in love with your rental? Every camera on TravelCam has a pre-set buy-out price. If you forget to return it (or simply decide you can't live without it), the buy-out price will be automatically charged to your card on file. No surprise — the price is shown clearly before you book. Think of it as a trial before you buy.</p>
+      </div>
+    </div>
+
+    <!-- Future Features -->
+    <div class="future-features">
+      <div class="tag">Coming Soon</div>
+      <h3>The Future of Travel Photography.</h3>
+      <div class="future-grid">
+        <div class="future-item">
+          <div class="fi-icon">☁️</div>
+          <h4>Auto Cloud Upload</h4>
+          <p>Memory card with instant cloud backup — never lose a photo.</p>
+        </div>
+        <div class="future-item">
+          <div class="fi-icon">🎒</div>
+          <h4>Creator Camera Kits</h4>
+          <p>Full travel creator bundles: camera + mic + tripod + ring light.</p>
+        </div>
+        <div class="future-item">
+          <div class="fi-icon">🗺️</div>
+          <h4>Korea Photo Map</h4>
+          <p>Crowdsourced map of the best photography spots across Korea.</p>
+        </div>
+        <div class="future-item">
+          <div class="fi-icon">✨</div>
+          <h4>AI Photo Enhancement</h4>
+          <p>One-click AI enhancement optimized for Korean travel aesthetics.</p>
+        </div>
+        <div class="future-item">
+          <div class="fi-icon">🎨</div>
+          <h4>Korean Travel Presets</h4>
+          <p>Film presets designed for Korea's unique light, temples, and streetscapes.</p>
+        </div>
+        <div class="future-item">
+          <div class="fi-icon">📱</div>
+          <h4>Instagram / TikTok Link</h4>
+          <p>Direct upload from your camera to your social media — no cables needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:12px">
+          <div class="nav-logo-dot">📷</div>
+          TravelCam
+        </div>
+        <p>Camera rental marketplace for travelers exploring South Korea. Pick up at the airport, shoot everything, return anywhere.</p>
+        <div class="footer-social">
+          <div class="social-btn">📸</div>
+          <div class="social-btn">🎵</div>
+          <div class="social-btn">🐦</div>
+          <div class="social-btn">▶️</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Cameras</h4>
+        <ul>
+          <li><a href="#">Compact Cameras</a></li>
+          <li><a href="#">Vlogging Cameras</a></li>
+          <li><a href="#">Professional</a></li>
+          <li><a href="#">Compare All</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">Pickup Locations</a></li>
+          <li><a href="#">Insurance Info</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Refund Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 TravelCam. All rights reserved.</span>
+      <span>Made with 📷 for travelers in Korea</span>
+    </div>
+  </div>
+</footer>
+
+
+<!-- Booking Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <h2>Booking Confirmed!</h2>
+    <p>Your camera will be waiting for you at pickup. Check your email for booking details and pickup instructions.</p>
+    <button class="btn btn-primary btn-lg" onclick="closeModal()">Let's Go! 📷</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SCRIPTS ══════════════════════════════════ -->
+<script>
+// ── Cursor ──────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  if (!cursor) return;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ── Nav scroll ──────────────────────────────────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ── Page routing ────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  initReveal();
+}
+
+// ── Mobile menu ─────────────────────────────────────────────────────────────
+function toggleMenu() {
+  const m = document.getElementById('mobileMenu');
+  m.classList.toggle('open');
+}
+
+// ── Scroll reveal ────────────────────────────────────────────────────────────
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  els.forEach(el => observer.observe(el));
+}
+initReveal();
+
+// ── Camera filter ────────────────────────────────────────────────────────────
+function filterCameras(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#camerasGrid .camera-card').forEach(c => {
+    c.style.display = (cat === 'all' || c.dataset.category === cat) ? 'block' : 'none';
+  });
+}
+
+// ── Compare ──────────────────────────────────────────────────────────────────
+const compareList = [];
+function toggleCompare(id, name) {
+  const idx = compareList.findIndex(c => c.id === id);
+  const chk = document.getElementById('chk-' + id);
+  if (idx > -1) {
+    compareList.splice(idx, 1);
+    chk.textContent = '☐'; chk.classList.remove('checked');
+  } else if (compareList.length < 3) {
+    compareList.push({ id, name });
+    chk.textContent = '✓'; chk.classList.add('checked');
+  }
+  const bar = document.getElementById('compareBar');
+  document.getElementById('compareCount').textContent = compareList.length + ' camera' + (compareList.length !== 1 ? 's' : '') + ' selected';
+  bar.classList.toggle('visible', compareList.length > 0);
+}
+
+// ── Booking logic ────────────────────────────────────────────────────────────
+let insuranceOn = false;
+
+function selectCamera(name, price) {
+  const sel = document.getElementById('bookingCamera');
+  for (let opt of sel.options) {
+    if (opt.value.startsWith(name + '|')) { sel.value = opt.value; break; }
+  }
+  updateSummary();
+}
+
+function toggleInsurance() {
+  insuranceOn = !insuranceOn;
+  const tog = document.getElementById('insuranceToggle');
+  tog.classList.toggle('on', insuranceOn);
+  document.getElementById('sumInsuranceLine').style.display = insuranceOn ? 'flex' : 'none';
+  updateSummary();
+}
+
+function updateSummary() {
+  const sel = document.getElementById('bookingCamera').value;
+  const [camName, camPrice] = sel.split('|');
+  document.getElementById('summaryName').textContent = camName;
+  document.getElementById('sumDaily').textContent = '$' + camPrice + '/day';
+
+  const cameraEmojis = {
+    'Sony ZV-1': '📷', 'Fujifilm X-S20': '🎥', 'Canon EOS R50': '📸',
+    'GoPro Hero 12': '🏄', 'DJI Osmo Pocket 3': '🎬', 'Sony A7 IV': '🔭'
+  };
+  const emojis = document.querySelector('#summaryCamera .summary-camera-img');
+  if (emojis) emojis.textContent = cameraEmojis[camName] || '📷';
+
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  if (s && e) {
+    const days = Math.max(1, Math.round((new Date(e) - new Date(s)) / 86400000));
+    const rental = parseInt(camPrice) * days;
+    const insurance = insuranceOn ? 5 * days : 0;
+    const total = rental + insurance;
+    document.getElementById('sumDays').textContent = days + ' day' + (days !== 1 ? 's' : '');
+    document.getElementById('summaryDays').textContent = days + ' days rental';
+    document.getElementById('sumInsurance').textContent = '+$' + insurance;
+    document.getElementById('sumTotal').textContent = '$' + total;
+  }
+}
+
+function confirmBooking() {
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  if (!s || !e) { alert('Please select your rental dates.'); return; }
+  document.getElementById('successModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('successModal').classList.remove('open');
+  showPage('home');
+}
+
+// ── Set default dates ────────────────────────────────────────────────────────
+const today = new Date();
+const nextWeek = new Date(today); nextWeek.setDate(today.getDate() + 7);
+document.getElementById('startDate').value = today.toISOString().split('T')[0];
+document.getElementById('endDate').value = nextWeek.toISOString().split('T')[0];
+updateSummary();
+</script>
+</body>
+</html>
